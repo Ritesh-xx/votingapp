@@ -15,8 +15,8 @@ spec:
         app: vote
     spec:
       containers:
-      - image: dockersamples/examplevotingapp_vote
-        name: vote
-        ports:
-        - containerPort: 80
+        - image: zumzumtumtum/votingapp-vote:sha-551ab73d13695460f0d59b6fa0486c93c521a54a
           name: vote
+          ports:
+            - containerPort: 80
+              name: vote
