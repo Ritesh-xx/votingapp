@@ -6,8 +6,8 @@ import random
 import json
 import logging
 
-option_a = os.getenv('OPTION_A', "man")
-option_b = os.getenv('OPTION_B', "woman")
+option_a = os.getenv('OPTION_A', "dog")
+option_b = os.getenv('OPTION_B', "cat")
 hostname = socket.gethostname()
 
 app = Flask(__name__)
