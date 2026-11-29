@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-push:
@@ -32,3 +32,54 @@ jobs:
           push: true
           tags: |
             ${{ secrets.DOCKERHUB_USERNAME }}/votingapp-vote:sha-${{ github.sha }}
+
+  update-manifest:
+    name: Update Vote Kubernetes Manifest
+    needs: build-push
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Install yq
+        uses: mikefarah/yq@v4.45.1
+
+      - name: Update Vote image tag
+        env:
+          IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/votingapp-vote:sha-${{ github.sha }}
+        run: |
+          FILE=""
+
+          while IFS= read -r -d '' file; do
+            if yq -e 'select(.kind == "Deployment" and .metadata.name == "vote")' "$file" > /dev/null 2>&1; then
+              FILE="$file"
+              break
+            fi
+          done < <(find k8s-specifications -type f \( -name "*.yaml" -o -name "*.yml" \) -print0)
+
+          if [ -z "$FILE" ]; then
+            echo "Vote Deployment YAML not found"
+            exit 1
+          fi
+
+          echo "Updating $FILE"
+
+          IMAGE="$IMAGE" yq -i \
+            '(.spec.template.spec.containers[] | select(.name == "vote").image) = strenv(IMAGE)' \
+            "$FILE"
+
+          cat "$FILE"
+
+      - name: Commit and Push Manifest
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add k8s-specifications/
+          git diff --cached --quiet && exit 0
+
+          git commit -m "chore(gitops): update vote image"
+          git push
