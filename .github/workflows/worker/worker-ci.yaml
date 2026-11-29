@@ -1,0 +1,64 @@
+
+name: Worker CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'worker/**'
+      - '.github/workflows/worker/worker-cicd.yml'
+
+  pull_request:
+    branches: [main]
+    paths:
+      - 'worker/**'
+      - '.github/workflows/worker/worker-cicd.yml'
+
+jobs:
+  test:
+    name: Test Worker Application
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '3.1.x'
+
+      - name: Restore dependencies
+        working-directory: worker
+        run: dotnet restore
+
+      - name: Build Worker application
+        working-directory: worker
+        run: dotnet build --no-restore --configuration Release
+
+  build:
+    name: Build Worker Docker Image
+    needs: test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: |
+          docker build \
+            -t votingapp-worker:${{ github.sha }} \
+            ./worker
+
+      - name: Save Docker image
+        run: |
+          docker save votingapp-worker:${{ github.sha }} \
+            -o worker-image.tar
+
+      - name: Upload Docker image artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: worker-image-${{ github.sha }}
+          path: worker-image.tar
+          retention-days: 7

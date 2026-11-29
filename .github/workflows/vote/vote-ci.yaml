@@ -6,13 +6,13 @@ on:
     branches: [main]
     paths:
       - 'vote/**'
-      - '.github/workflows/vote-ci.yml'
+      - '.github/workflows/vote/vote-ci.yml'
 
   pull_request:
     branches: [main]
     paths:
       - 'vote/**'
-      - '.github/workflows/vote-ci.yml'
+      - '.github/workflows/vote/vote-ci.yml'
 
 jobs:
   test:

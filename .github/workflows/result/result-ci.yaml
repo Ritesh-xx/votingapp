@@ -1,0 +1,64 @@
+
+name: Result CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'result/**'
+      - '.github/workflows/result/result-cicd.yml'
+
+  pull_request:
+    branches: [main]
+    paths:
+      - 'result/**'
+      - '.github/workflows/result/result-cicd.yml'
+
+jobs:
+  test:
+    name: Test Result Application
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        working-directory: result
+        run: npm install
+
+      - name: Run application tests
+        working-directory: result
+        run: npm test --if-present
+
+  build:
+    name: Build Result Docker Image
+    needs: test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: |
+          docker build \
+            -t votingapp-result:${{ github.sha }} \
+            ./result
+
+      - name: Save Docker image
+        run: |
+          docker save votingapp-result:${{ github.sha }} \
+            -o result-image.tar
+
+      - name: Upload Docker image artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: result-image-${{ github.sha }}
+          path: result-image.tar
+          retention-days: 7
