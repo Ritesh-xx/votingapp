@@ -1,0 +1,37 @@
+
+name: Result CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'result/**'
+      - '.github/workflows/result-cicd.yml'
+
+  pull_request:
+    branches: [main]
+    paths:
+      - 'result/**'
+      - '.github/workflows/result-cicd.yml'
+
+jobs:
+  test:
+    name: Test Result Application
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        working-directory: result
+        run: npm install
+
+      - name: Run application tests
+        working-directory: result
+        run: npm test --if-present

@@ -6,13 +6,13 @@ on:
     branches: [main]
     paths:
       - 'vote/**'
-      - '.github/workflows/vote/vote-ci.yml'
+      - '.github/workflows/vote-ci.yml'
 
   pull_request:
     branches: [main]
     paths:
       - 'vote/**'
-      - '.github/workflows/vote/vote-ci.yml'
+      - '.github/workflows/vote-ci.yml'
 
 jobs:
   test:
@@ -41,27 +41,3 @@ jobs:
       - name: Test application import
         run: python -c "from app import app; print('Vote application loaded successfully')"
         working-directory: vote
-
-  build:
-    name: Build Vote Docker Image
-    needs: test
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Build Docker image
-        run: |
-          docker build -t votingapp-vote:${{ github.sha }} ./vote
-
-      - name: Save Docker image
-        run: |
-          docker save votingapp-vote:${{ github.sha }} -o vote-image.tar
-
-      - name: Upload Docker image artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: vote-image-${{ github.sha }}
-          path: vote-image.tar
-          retention-days: 7
