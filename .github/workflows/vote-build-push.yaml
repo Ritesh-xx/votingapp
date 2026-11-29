@@ -21,7 +21,7 @@ jobs:
         run: |
           RUN=$(gh run list \
             --repo "$GITHUB_REPOSITORY" \
-            --workflow vote-ci.yml \
+            --workflow vote-ci.yaml \
             --branch main \
             --status success \
             --limit 1 \
