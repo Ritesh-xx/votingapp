@@ -45,7 +45,7 @@ jobs:
           ref: ${{ github.ref_name }}
 
       - name: Install yq
-        uses: mikefarah/yq@v4.45.1
+        uses: mikefarah/yq@v4.54.3
 
       - name: Update Vote image tag
         env:
